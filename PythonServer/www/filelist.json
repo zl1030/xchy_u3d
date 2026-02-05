@@ -1,0 +1,6 @@
+{
+    "files": [
+        {"name": "Lua/main.lua", "md5": "mock_md5", "size": 1024},
+        {"name": "Lua/GameNet.lua", "md5": "mock_md5", "size": 512}
+    ]
+}

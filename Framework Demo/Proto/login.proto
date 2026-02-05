@@ -1,0 +1,16 @@
+syntax = "proto3";
+package GameFramework.Proto;
+
+// 可选：设置 C# 命名空间优化
+option csharp_namespace = "GameFramework.Proto";
+
+message LoginReq {
+  string account = 1;
+  string password = 2;
+}
+
+message LoginRes {
+  int32 ret_code = 1;
+  string msg = 2;
+  int64 uid = 3;
+}
