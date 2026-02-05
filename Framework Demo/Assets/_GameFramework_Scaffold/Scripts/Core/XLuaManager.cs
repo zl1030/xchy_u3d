@@ -15,7 +15,7 @@ namespace GameFramework
             LuaEnv = new LuaEnv();
             LuaEnv.AddLoader(CustomLoader);
 
-            Debug.Log("[XLuaManager] LuaEnv Initialized.");
+            Debug.Log("[XLuaManager] LuaEnv 已初始化。");
         }
 
         public void StartGame()
@@ -31,10 +31,10 @@ namespace GameFramework
             filepath = filepath.Replace('.', '/');
 
 #if UNITY_EDITOR
-            // 1. Editor Mode: Load directly from file system (Supports .lua extension)
+            // 1. 编辑器模式：直接从文件系统加载（支持 .lua 后缀）
             string[] searchPaths = new string[] {
-                Application.dataPath + "/_GameFramework_Scaffold/Resources/Lua/", // Priority 1
-                Application.dataPath + "/Resources/Lua/" // Priority 2
+                Application.dataPath + "/_GameFramework_Scaffold/Resources/Lua/", // 优先级 1
+                Application.dataPath + "/Resources/Lua/" // 优先级 2
             };
 
             foreach (var root in searchPaths)
@@ -46,18 +46,18 @@ namespace GameFramework
                 }
             }
 #else
-            // 2. Runtime Mode (WebGL/Mobile): Load from AssetBundle (via AssetManager)
-            // Note: In Phase 3 AssetManager implementation, we need to ensure it can load lua from AB.
-            // For now, if we haven't built ABs, this will fail.
-            // But since we are targeting "Scheme B" (AB), this is the correct path.
+            // 2. 运行时模式 (WebGL/Mobile)：从 AssetBundle 加载 (通过 AssetManager)
+            // 注意：在第三阶段 AssetManager 实现中，我们需要确保它可以从 AB 加载 Lua。
+            // 目前，如果我们没有构建 AB，这将失败。
+            // 但既然我们目标是 "方案 B" (AB)，这是正确的路径。
             
-            // Temporary Fallback for simple testing without ABs (if Resources has .txt files)
+            // 临时回退：用于没有 AB 的简单测试 (如果 Resources 有 .txt 文件)
             string resPath = "Lua/" + filepath;
             TextAsset file = Resources.Load<TextAsset>(resPath);
             if (file != null) return file.bytes;
 #endif
 
-            // TODO: Call AssetManager to load from AB
+            // TODO: 调用 AssetManager 从 AB 加载
             // var abBytes = AssetManager.Instance.LoadLuaFromBundle(filepath);
             // if (abBytes != null) return abBytes;
 
@@ -80,7 +80,7 @@ namespace GameFramework
         {
             if (LuaEnv != null)
             {
-                // Ensure all C# delegates holding Lua functions are cleared
+                // 确保清除所有持有 Lua 函数的 C# 委托
                 if (GameApp.Instance != null && GameApp.Instance.NetManager != null)
                 {
                     GameApp.Instance.NetManager.CleanupCallbacks();
@@ -92,7 +92,7 @@ namespace GameFramework
                 }
                 catch (System.Exception e)
                 {
-                    Debug.LogWarning("[XLuaManager] Dispose Warning: " + e.Message);
+                    Debug.LogWarning("[XLuaManager] Dispose 警告: " + e.Message);
                 }
                 finally
                 {

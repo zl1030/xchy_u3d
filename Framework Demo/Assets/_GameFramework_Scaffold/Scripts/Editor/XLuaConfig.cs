@@ -54,6 +54,9 @@ namespace GameFramework.Editor
                     // 框架核心类
                     typeof(GameFramework.NetworkManager),
                     typeof(GameFramework.AssetManager),
+                    typeof(GameFramework.TimeManager),
+                    typeof(GameFramework.SoundManager),
+                    typeof(GameFramework.HotFixManager),
                 };
 
                 // --- 自动扫描 Protobuf 生成类 ---

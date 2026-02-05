@@ -22,7 +22,7 @@ namespace GameFramework
 #else
             _impl = new EditorBridge();
 #endif
-            Debug.Log($"[PlatformBridge] Initialized with {_impl.GetType().Name}");
+            Debug.Log($"[PlatformBridge] 已使用 {_impl.GetType().Name} 初始化");
         }
 
         public static void CopyToClipboard(string text)
@@ -36,14 +36,14 @@ namespace GameFramework
         }
     }
 
-    // ---------------- Implementations ----------------
+    // ---------------- 实现 ----------------
 
     public class EditorBridge : IPlatformBridge
     {
         public void CopyToClipboard(string text)
         {
             GUIUtility.systemCopyBuffer = text;
-            Debug.Log($"[EditorBridge] Copied to clipboard: {text}");
+            Debug.Log($"[EditorBridge] 已复制到剪贴板: {text}");
         }
 
         public string GetDeviceID()
@@ -63,7 +63,7 @@ namespace GameFramework
         public void CopyToClipboard(string text)
         {
             try { JS_CopyToClipboard(text); }
-            catch { Debug.LogWarning("JS_CopyToClipboard not found"); }
+            catch { Debug.LogWarning("未找到 JS_CopyToClipboard"); }
         }
 
         public string GetDeviceID()
@@ -77,7 +77,7 @@ namespace GameFramework
     {
         public void CopyToClipboard(string text)
         {
-            // Implementation for Android/iOS native calls
+            // Android/iOS 原生调用的实现
             GUIUtility.systemCopyBuffer = text;
         }
 

@@ -15,11 +15,11 @@ namespace GameFramework.Demo
 
         private void Update()
         {
-            // Simulate breathing
+            // 模拟呼吸
             float scale = 1.0f + Mathf.Sin(Time.time * Speed) * ScaleAmount;
             transform.localScale = _baseScale * scale;
 
-            // Simulate rotating
+            // 模拟旋转
             transform.Rotate(Vector3.up, 30 * Time.deltaTime);
         }
     }

@@ -30,42 +30,42 @@ namespace GameFramework
 
         private IEnumerator CheckRoutine()
         {
-            Debug.Log("[HotFix] Checking Version...");
+            Debug.Log("[HotFix] 正在检查版本...");
             
-            // 1. Get Remote Version
+            // 1. 获取远程版本
             using (UnityWebRequest uwr = UnityWebRequest.Get(_versionUrl))
             {
                 yield return uwr.SendWebRequest();
                 if (uwr.result != UnityWebRequest.Result.Success)
                 {
-                    OnError?.Invoke("Check Version Failed: " + uwr.error);
+                    OnError?.Invoke("检查版本失败: " + uwr.error);
                     yield break;
                 }
                 string remoteVer = uwr.downloadHandler.text;
-                Debug.Log($"[HotFix] Remote Version: {remoteVer}");
-                // TODO: Compare with local version
+                Debug.Log($"[HotFix] 远程版本: {remoteVer}");
+                // TODO: 对比本地版本
             }
 
-            // 2. Get File List
-            Debug.Log("[HotFix] Downloading File List...");
+            // 2. 获取文件列表
+            Debug.Log("[HotFix] 正在下载文件列表...");
             using (UnityWebRequest uwr = UnityWebRequest.Get(_fileListUrl))
             {
                 yield return uwr.SendWebRequest();
                 if (uwr.result != UnityWebRequest.Result.Success)
                 {
-                    // If filelist missing, maybe version match or error, skip for demo
-                    Debug.LogWarning("[HotFix] FileList not found, skipping.");
+                    // 如果 filelist 丢失，可能是版本匹配或错误，Demo 中跳过
+                    Debug.LogWarning("[HotFix] 未找到文件列表，跳过。");
                 }
                 else
                 {
-                    // TODO: Parse Json and compare file hash
+                    // TODO: 解析 Json 并对比文件哈希
                     string json = uwr.downloadHandler.text;
-                    Debug.Log($"[HotFix] File List: {json}");
+                    Debug.Log($"[HotFix] 文件列表: {json}");
                 }
             }
 
-            // 3. Download Files (Mock)
-            Debug.Log("[HotFix] Downloading Assets...");
+            // 3. 下载文件 (模拟)
+            Debug.Log("[HotFix] 正在下载资源...");
             for (float i = 0; i <= 1.0f; i += 0.1f)
             {
                 OnProgress?.Invoke(i);

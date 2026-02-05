@@ -30,12 +30,14 @@ namespace GameFramework
         public Action<int, object> OnMessageObj; // Protobuf Object (ID, Object)
         public Action<string> OnError;
 
-        // Proto Type Map (Auto-filled by reflection or manually)
-        private Dictionary<int, Type> _protoMap = new Dictionary<int, Type>()
+        private INetworkProtocolHelper _protocolHelper;
+
+        public void SetProtocolHelper(INetworkProtocolHelper helper)
         {
-            { 1001, typeof(GameFramework.Proto.LoginReq) },
-            { 1002, typeof(GameFramework.Proto.LoginRes) }
-        };
+            _protocolHelper = helper;
+            _protocolHelper?.Initialize();
+            Debug.Log($"[Network] Protocol Helper set to {_protocolHelper?.GetType().Name}");
+        }
 
         public bool IsConnected => _ws != null && _ws.State == WebSocketState.Open;
 
@@ -67,10 +69,22 @@ namespace GameFramework
             }
             catch (Exception e)
             {
-                Debug.LogError($"[Network] Connect Error: {e.Message}");
-                lock (_queueLock)
+                if (_cts != null && !_cts.IsCancellationRequested)
                 {
-                    _eventQueue.Enqueue(() => OnError?.Invoke(e.Message));
+                    // Filter out WebSocketException if it\u0027s just a connection error
+                    if (e is WebSocketException || e.Message.Contains("unsupported header"))
+                    {
+                        Debug.LogWarning($"[Network] Connection Failed: {e.Message}");
+                    }
+                    else
+                    {
+                        Debug.LogError($"[Network] Connect Error: {e.Message}");
+                    }
+
+                    lock (_queueLock)
+                    {
+                        _eventQueue.Enqueue(() => OnError?.Invoke(e.Message));
+                    }
                 }
                 Close();
             }
@@ -81,18 +95,17 @@ namespace GameFramework
         {
             if (!IsConnected) return;
             if (msgObj == null) return;
+            if (_protocolHelper == null)
+            {
+                Debug.LogError("[Network] Protocol Helper not set!");
+                return;
+            }
 
             try
             {
-                // Serialize using Google.Protobuf
-                IMessage pbMsg = msgObj as IMessage;
-                if (pbMsg == null)
-                {
-                    Debug.LogError($"[Network] Object is not a Protobuf Message: {msgObj.GetType()}");
-                    return;
-                }
-
-                byte[] body = pbMsg.ToByteArray();
+                // Serialize
+                byte[] body = _protocolHelper.Serialize(msgObj);
+                if (body == null) return;
 
                 // Build Packet: [ProtoID(4) + Body]
                 byte[] idBytes = BitConverter.GetBytes(protoId);
@@ -143,7 +156,7 @@ namespace GameFramework
             }
             catch (Exception e)
             {
-                if (!_cts.IsCancellationRequested)
+                if (_cts != null && !_cts.IsCancellationRequested)
                 {
                     Debug.LogError($"[Network] Receive Error: {e.Message}");
                     lock (_queueLock)
@@ -232,31 +245,25 @@ namespace GameFramework
                         Array.Copy(msg, 4, body, 0, body.Length);
 
                         // Deserialize
-                        if (_protoMap.TryGetValue(id, out Type type))
+                        if (_protocolHelper != null)
                         {
-                            try 
+                            Type type = _protocolHelper.GetTypeById(id);
+                            if (type != null)
                             {
-                                // Using Google.Protobuf Reflection to Parse
-                                var parserProp = type.GetProperty("Parser", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-                                if (parserProp != null)
+                                object obj = _protocolHelper.Deserialize(type, body);
+                                if (obj != null)
                                 {
-                                    var parser = parserProp.GetValue(null);
-                                    var parseMethod = parser.GetType().GetMethod("ParseFrom", new Type[] { typeof(byte[]) });
-                                    object obj = parseMethod.Invoke(parser, new object[] { body });
-                                    
-                                    // Callback Lua
                                     OnMessageObj?.Invoke(id, obj);
                                 }
                             }
-                            catch (Exception ex)
+                            else
                             {
-                                Debug.LogError($"[Network] Parse Error ID:{id} - {ex}");
+                                Debug.LogWarning($"[Network] Unknown Proto ID: {id}");
+                                OnMessage?.Invoke(msg);
                             }
                         }
                         else
                         {
-                            Debug.LogWarning($"[Network] Unknown Proto ID: {id}");
-                            // Fallback to raw bytes
                             OnMessage?.Invoke(msg);
                         }
                     }

@@ -18,20 +18,20 @@ namespace GameFramework.Demo
 
         private IEnumerator LaunchRoutine()
         {
-            // 1. Ensure GameApp Created
+            // 1. 确保 GameApp 已创建
             if (GameApp.Instance == null)
             {
                 GameObject appGo = new GameObject("GameApp");
                 appGo.AddComponent<GameApp>();
             }
 
-            // Wait for GameApp init
+            // 等待 GameApp 初始化
             yield return null;
             yield return null;
 
-            Debug.Log("[Launcher] Starting HotFix...");
+            Debug.Log("[Launcher] 开始热更新...");
             
-            // 2. Start Hotfix
+            // 2. 开始热更新
             bool hotfixDone = false;
             var hotfix = GameApp.Instance.gameObject.AddComponent<HotFixManager>();
             hotfix.OnComplete = () => hotfixDone = true;
@@ -40,9 +40,9 @@ namespace GameFramework.Demo
 
             while (!hotfixDone) yield return null;
 
-            Debug.Log("[Launcher] HotFix Complete. Starting Lua...");
+            Debug.Log("[Launcher] 热更新完成。正在启动 Lua...");
 
-            // 3. Start Lua
+            // 3. 启动 Lua
             GameApp.Instance.LuaManager.StartGame();
             _isInitialized = true;
         }
@@ -51,12 +51,12 @@ namespace GameFramework.Demo
         {
             if (!_isInitialized)
             {
-                GUI.Label(new Rect(10, 10, 200, 30), "Initializing...");
+                GUI.Label(new Rect(10, 10, 200, 30), "正在初始化...");
                 return;
             }
 
-            // Debug Panel
-            if (GUI.Button(new Rect(10, 10, 150, 40), "Reload Lua"))
+            // 调试面板
+            if (GUI.Button(new Rect(10, 10, 150, 40), "重载 Lua"))
             {
                 GameApp.Instance.LuaManager.Dispose();
                 GameApp.Instance.LuaManager.Initialize();

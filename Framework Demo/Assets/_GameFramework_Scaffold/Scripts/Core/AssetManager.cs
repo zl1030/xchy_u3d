@@ -15,11 +15,29 @@ namespace GameFramework
 
         private Dictionary<string, AssetBundle> _loadedBundles = new Dictionary<string, AssetBundle>();
         
-        // WebGL: Remote URL; Editor/Mobile: Local Path or Remote URL depending on mode
+        // WebGL: 远程 URL; Editor/Mobile: 本地路径或远程 URL，取决于模式
         public string RemoteUrlBase = "http://localhost:8080/bundles/";
 
         public async Task<T> LoadAssetAsync<T>(string bundleName, string assetName) where T : UnityEngine.Object
         {
+#if UNITY_EDITOR
+            // 编辑器下模拟加载：直接查找 AssetDatabase
+            string[] guids = UnityEditor.AssetDatabase.FindAssets(assetName + " t:" + typeof(T).Name);
+            if (guids.Length > 0)
+            {
+                // 默认取第一个匹配的
+                string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guids[0]);
+                Debug.Log($"[AssetManager] Editor Sim Load: {path}");
+                // 模拟异步延迟
+                await Task.Yield(); 
+                return UnityEditor.AssetDatabase.LoadAssetAtPath<T>(path);
+            }
+            else
+            {
+                Debug.LogWarning($"[AssetManager] Editor Sim: Could not find asset \u0027{assetName}\u0027 in project.");
+            }
+#endif
+
             AssetBundle bundle = await LoadBundleAsync(bundleName);
             if (bundle == null) return null;
 
@@ -37,7 +55,7 @@ namespace GameFramework
             }
 
             string url = GetBundleUrl(bundleName);
-            Debug.Log($"[AssetManager] Loading Bundle: {url}");
+            Debug.Log($"[AssetManager] 正在加载 Bundle: {url}");
 
             using (UnityWebRequest uwr = UnityWebRequestAssetBundle.GetAssetBundle(url))
             {
@@ -46,7 +64,12 @@ namespace GameFramework
 
                 if (uwr.result != UnityWebRequest.Result.Success)
                 {
-                    Debug.LogError($"[AssetManager] Load Error: {uwr.error} URL: {url}");
+                    // 在编辑器下，如果模拟加载失败了，也不必报错，因为可能只是没打 Bundle
+#if !UNITY_EDITOR
+                    Debug.LogError($"[AssetManager] 加载错误: {uwr.error} URL: {url}");
+#else
+                    Debug.LogWarning($"[AssetManager] Bundle Load Failed (Expected in Editor if not built): {url}");
+#endif
                     return null;
                 }
 
@@ -71,13 +94,13 @@ namespace GameFramework
         private string GetBundleUrl(string bundleName)
         {
 #if UNITY_EDITOR
-            // Editor Simulate Mode: Load from StreamingAssets or Local File
+            // 编辑器模拟模式：从 StreamingAssets 或本地文件加载
             return "file://" + Application.streamingAssetsPath + "/" + bundleName;
 #elif UNITY_WEBGL
-            // WebGL Mode: Load from Remote Server
+            // WebGL 模式：从远程服务器加载
             return RemoteUrlBase + bundleName;
 #else
-            // Mobile Mode: Check PersistentDataPath (Hotfix) -> StreamingAssets
+            // 移动端模式：检查 PersistentDataPath (热更新) -> StreamingAssets
             string localPath = Application.persistentDataPath + "/" + bundleName;
             if (System.IO.File.Exists(localPath)) return "file://" + localPath;
             return Application.streamingAssetsPath + "/" + bundleName;

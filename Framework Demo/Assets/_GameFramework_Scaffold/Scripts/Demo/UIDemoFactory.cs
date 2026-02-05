@@ -16,7 +16,7 @@ namespace GameFramework.Demo
         {
             if (_canvas != null) return;
 
-            // Create EventSystem if missing
+            // 如果缺失则创建 EventSystem
             if (UnityEngine.EventSystems.EventSystem.current == null)
             {
                 GameObject eventSystem = new GameObject("EventSystem");
@@ -38,19 +38,19 @@ namespace GameFramework.Demo
             EnsureCanvas();
             if (_windows.ContainsKey("Login")) return;
 
-            // Panel
+            // 面板
             GameObject panel = CreatePanel("LoginWindow", new Color(0.2f, 0.2f, 0.2f, 0.9f));
             _windows["Login"] = panel;
 
-            // Title
-            CreateText(panel, "Title", "GAME LOGIN", new Vector2(0, 150), 40, Color.white);
+            // 标题
+            CreateText(panel, "Title", "游戏登录", new Vector2(0, 150), 40, Color.white);
 
-            // Inputs
-            var inputAcc = CreateInputField(panel, "InputAcc", "Account...", new Vector2(0, 50));
-            var inputPwd = CreateInputField(panel, "InputPwd", "Password...", new Vector2(0, -20));
+            // 输入框
+            var inputAcc = CreateInputField(panel, "InputAcc", "账号...", new Vector2(0, 50));
+            var inputPwd = CreateInputField(panel, "InputPwd", "密码...", new Vector2(0, -20));
 
-            // Button
-            CreateButton(panel, "BtnLogin", "LOGIN", new Vector2(0, -100), () => {
+            // 按钮
+            CreateButton(panel, "BtnLogin", "登录", new Vector2(0, -100), () => {
                 onLoginClick?.Invoke(inputAcc.text, inputPwd.text);
             });
         }
@@ -72,10 +72,10 @@ namespace GameFramework.Demo
             GameObject panel = CreatePanel("ServerWindow", new Color(0.1f, 0.1f, 0.3f, 0.9f));
             _windows["Server"] = panel;
 
-            CreateText(panel, "Title", "SELECT SERVER", new Vector2(0, 150), 36, Color.yellow);
+            CreateText(panel, "Title", "选择服务器", new Vector2(0, 150), 36, Color.yellow);
 
-            // Server List (Mock)
-            string[] servers = { "Server 1 (Hot)", "Server 2 (New)", "Server 3" };
+            // 服务器列表 (模拟)
+            string[] servers = { "服务器 1 (火爆)", "服务器 2 (新)", "服务器 3" };
             for (int i = 0; i < servers.Length; i++)
             {
                 string sName = servers[i];
@@ -94,7 +94,7 @@ namespace GameFramework.Demo
             }
         }
 
-        // --- Helpers ---
+        // --- 辅助方法 ---
 
         private static GameObject CreatePanel(string name, Color color)
         {
@@ -136,7 +136,7 @@ namespace GameFramework.Demo
             InputField input = go.AddComponent<InputField>();
             input.textComponent = text;
             
-            // Placeholder
+            // 占位符
             GameObject phGo = new GameObject("Placeholder");
             phGo.transform.SetParent(go.transform, false);
             Text ph = phGo.AddComponent<Text>();
